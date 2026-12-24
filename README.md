@@ -6,6 +6,8 @@ An interactive course on how bioinformatics methods work. Change a sequence, a s
 
 It has 28 lessons and 56 check questions, in English, Spanish, Portuguese and Tagalog. The lessons run from sequence alignment and RNA folding through Python for biology to read mapping, SNP calling, repeats and RNA-Seq.
 
+**Find it at [github.com/DavidWisniewski001/Bioinformatics-](https://github.com/DavidWisniewski001/Bioinformatics-)**
+
 **[Watch the promo video](promo/bioinformatics-promo.mp4)** (52 seconds, with music)
 
 | | |
