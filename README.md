@@ -16,4 +16,16 @@ It has 28 lessons and 56 check questions, in English, Spanish, Portuguese and Ta
 | ![Rack of sequencing reads](promo/pictures/read-rack.png) | ![Genotypes from low-depth sequencing](promo/pictures/skim-genotypes.png) |
 | ![A lesson in Spanish](promo/pictures/languages.png) | ![Lessons on a phone](promo/pictures/phones.png) |
 
-The lessons draw on three textbooks: *Bioinformatics Algorithms: Techniques and Applications* (Măndoiu and Zelikovsky, editors), *Python for Bioinformatics* (Bassi) and *Plant Bioinformatics: Methods and Protocols* (Edwards, editor). The text, questions, code and figures are original.
+## Open the lesson
+
+The lesson is a plain web page in the [`docs`](docs) folder, with nothing to install or build. Browsers won't run it by double-clicking the file, so start a small web server:
+
+```
+git clone https://github.com/DavidWisniewski001/Bioinformatics-.git
+cd Bioinformatics-/docs
+python3 -m http.server 8000
+```
+
+Then open <http://localhost:8000>. Pick a language from the menu at the top right.
+
+The lessons draw on three textbooks: *Bioinformatics Algorithms: Techniques and Applications* (Măndoiu and Zelikovsky, editors), *Python for Bioinformatics* (Bassi) and *Plant Bioinformatics: Methods and Protocols* (Edwards, editor). The text, questions and figures were made for this course, and the book pages behind each lesson are named in it. The 3D-style machines are drawn with a kit under the MIT licence ([licence text](docs/iso-kit-license.txt)).

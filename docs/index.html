@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Bioinformatics algorithms</title>
+<meta name="claude:search" content="An interactive course on bioinformatics algorithms, Python for biology and plant genomics, drawing on textbooks by Mandoiu and Zelikovsky, by Bassi and by Edwards. In twenty-eight lessons learners change sequences, scores and code and watch the answer respond, from alignment, RNA folding and hidden Markov models to read mapping, SNP calling, repeats and RNA-Seq. Five isometric machines, including a pin table, a gel tank and a rack of reads. Check questions. In English, Spanish, Portuguese and Tagalog. Pink and violet page.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@600;700&family=JetBrains+Mono:wght@500;700&family=Source+Sans+3:wght@400;600;700&display=swap">
+<style>
+/* Haematoxylin violet and eosin pink, the two stains of a tissue slide. Letters use the usual sequencing-trace colours. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17121f);--ink:light-dark(#26123f,#f3ecf7);--soft:light-dark(#62527a,#bfb2cc);--rule:light-dark(#d9d0e3,#443853);--card:light-dark(#fff,#211a2c);--hot:light-dark(#c2185b,#ff8fb3);--fill:light-dark(#4a1d8c,#d9c2ff);--onfill:light-dark(#fff,#23103f);--ok:light-dark(#11703f,#6fdca0);--bad:light-dark(#b3201e,#ff9d94);--A:light-dark(#177a3c,#67d891);--C:light-dark(#1c55c8,#8fb4ff);--G:light-dark(#9a5a00,#f2b45a);--T:light-dark(#c4201f,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:60px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Source Sans 3","Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Familjen Grotesk","Source Sans 3",sans-serif;line-height:1.05;margin:0 0 .45em;text-wrap:balance;letter-spacing:-.01em}h1{font-size:clamp(38px,5vw,52px)}h2{font-size:clamp(28px,3.4vw,38px)}h3{font-size:21px}
+p{margin:0 0 .8em;max-width:66ch}a{color:inherit}.in{max-width:1240px;margin:auto;padding:54px 20px}
+.pink{--bg:light-dark(#f9bfd0,#4a1a30);--soft:light-dark(#5c2b4e,#eebfd0);--rule:light-dark(#dc8fa8,#87465f);--card:light-dark(#fff,#2b0f1c);--hot:light-dark(#a00f49,#ffb0c8);background:var(--bg)}
+.violet{--bg:light-dark(#3b1a78,#2a1257);--ink:#fff;--soft:#dacbf5;--rule:#ffffff4d;--card:light-dark(#2b1059,#1b0b3b);--hot:#ffb3c8;--fill:#f9bfd0;--onfill:#26123f;--ok:#9bf0bf;--bad:#ffc4bd;--A:#7fe6a4;--C:#a9c6ff;--G:#ffc978;--T:#ffa59c;background:var(--bg);color:var(--ink)}
+button,select{font:600 16px/1.2 "Source Sans 3",sans-serif;min-height:44px;padding:9px 14px;border:1px solid var(--soft);border-radius:6px;background:var(--card);color:var(--ink);cursor:pointer}button:hover{border-color:var(--ink)}[aria-pressed=true],.go{background:var(--fill);color:var(--onfill);border-color:var(--fill)}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+nav{position:sticky;top:0;z-index:5;background:#26123f;display:flex;align-items:center}nav select{flex:none;margin:0 12px;min-height:40px;padding:6px 8px;background:#26123f;color:#fff;border-color:#ffffff80;font-size:15px}nav div{display:flex;flex:1;overflow-x:auto;max-width:1240px;margin:auto;padding:0 12px;scrollbar-width:none}
+nav a{flex:none;color:#fff;text-decoration:none;font-weight:600;font-size:15px;padding:14px 10px 11px;border-bottom:4px solid transparent}nav a.on{border-color:#f9bfd0}nav a.done::after{content:" ✓";color:#f9bfd0}
+.hero .in{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:12px 30px;align-items:center;padding-top:30px;padding-bottom:34px}.hero p{font-size:18px}
+.iso svg{display:block;width:100%;height:auto}.row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:end;margin:0 0 14px}
+label{font-weight:600;font-size:15px}label.t{display:block}input[type=text]{display:block;margin-top:3px;width:100%;min-height:44px;padding:6px 10px;border:1px solid var(--soft);border-radius:6px;background:var(--card);color:var(--ink);font:700 19px "JetBrains Mono",Consolas,monospace;letter-spacing:.12em;text-transform:uppercase}
+.ct{display:block}.ct b{float:right;font-variant-numeric:tabular-nums}.ct input{display:block;width:100%;height:30px;margin:0;accent-color:var(--fill)}.cts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:6px 22px;margin:0 0 14px}
+.seq{font:700 20px/1.35 "JetBrains Mono",Consolas,monospace;white-space:pre;overflow-x:auto;margin:0 0 6px}.seq i{font-style:normal}.A{color:var(--A);fill:var(--A)}.C{color:var(--C);fill:var(--C)}.G{color:var(--G);fill:var(--G)}.T,.U{color:var(--T);fill:var(--T)}
+.big{font:700 40px/1 "Familjen Grotesk",sans-serif;font-variant-numeric:tabular-nums;margin:0}.lead{font-weight:600;min-height:3.1em}
+@media(max-width:900px){.hero .in{display:flex;flex-direction:column;align-items:stretch}.hero .in>div:first-child{display:contents}.hero .iso{margin:0 -12px;order:1}#ui-align{order:2}}
+</style>
+<nav aria-label="Lessons"><div id="nav"></div><select id="lang" aria-label="Language / Idioma / Wika"></select></nav>
+<main>
+<section class="hero pink" id="start"><div class="in">
+<div><h1>Bioinformatics algorithms</h1>
+<p>Two DNA sequences stand along the edges of this table. Each pin is the best score you can get for the letters up to that point. The ball rolls back along the best alignment.</p>
+<div id="ui-align"></div></div>
+<div class="iso" id="m-align"></div>
+</div></section>
+<style>
+.lesson .in>header{max-width:900px;margin-bottom:20px}.ref{color:var(--soft);font-size:15px;margin:0}
+.two{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px 44px;align-items:start}.cols{columns:2;column-gap:44px;margin-bottom:18px}.cols>*{break-inside:avoid}
+.eq{font:500 16px/1.7 "JetBrains Mono",Consolas,monospace;white-space:pre;overflow-x:auto;margin:.2em 0 1em;padding:10px 14px;background:light-dark(#efe8f7,#2b2139);border-radius:6px}.violet .eq{background:#ffffff1f}.pink .eq{background:light-dark(#fde3ea,#5f2740)}
+.note{margin-top:18px;border-top:1px solid var(--rule);padding-top:10px;font-size:16px;color:var(--soft)}
+dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px 22px;margin:14px 0 0}dt{font-size:15px;color:var(--soft);line-height:1.3}dd{margin:0;font-weight:700;font-size:24px;line-height:1.25;font-variant-numeric:tabular-nums}
+.lab svg.f{display:block;width:100%;height:auto;overflow:visible}.lab text{font:600 14px "Source Sans 3",sans-serif;fill:var(--ink)}.lab text.e{font-size:13px}.lab text.s{fill:var(--soft);font-weight:400}.lab text.m{font:700 17px "JetBrains Mono",monospace}.lab text.A{fill:var(--A)}.lab text.C{fill:var(--C)}.lab text.G{fill:var(--G)}.lab text.T,.lab text.U{fill:var(--T)}
+.say{font-weight:600;margin:12px 0 0;min-height:3.1em}
+.quiz{margin-top:36px;padding-top:22px;border-top:2px solid var(--ink);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:24px 44px}.quiz p{font-weight:600;font-size:18px}.opts{display:grid;gap:7px}.opts button{text-align:left;font-weight:400;font-size:17px;line-height:1.35}.opts .yes{border-color:var(--ok);box-shadow:inset 0 0 0 2px var(--ok)}.opts .no{border-color:var(--bad);box-shadow:inset 0 0 0 2px var(--bad)}.quiz .why{font-weight:400;font-size:17px;margin:10px 0 0}.good{color:var(--ok)}.miss{color:var(--bad)}
+.cell{min-width:0;min-height:44px;padding:2px;border-radius:4px;font:700 16px "JetBrains Mono",monospace}.grid{display:grid;gap:4px;align-items:center}.grid>span{font-size:15px;line-height:1.15}
+.bar{display:grid;gap:3px 12px;align-items:center;margin-top:8px;font-variant-numeric:tabular-nums}.bar>i{display:block;height:16px;border-radius:2px;background:var(--fill);min-width:2px}.bar>i.h{background:var(--hot)}
+.py i{font-style:normal;opacity:.7}mark{background:var(--fill);color:var(--onfill);border-radius:3px;padding:1px 3px}input.free{text-transform:none;letter-spacing:.02em}.seq.wrap{white-space:normal;overflow-wrap:anywhere;margin:14px 0 10px;line-height:1.6}
+.codons{display:flex;flex-wrap:wrap;gap:8px 6px;margin-bottom:14px}.codon{display:grid;text-align:center;border-radius:6px;background:light-dark(#efe8f7,#2b2139);padding:3px}.codon.off{opacity:.45}.codon.start{background:light-dark(#cdeedb,#1f4a33)}.codon.stop{background:light-dark(#fbd3d0,#5a2420)}.codon button{border:0;background:none;padding:0;width:26px;min-height:40px;font:700 18px "JetBrains Mono",monospace}.codon button.A{color:var(--A)}.codon button.C{color:var(--C)}.codon button.G{color:var(--G)}.codon button.T{color:var(--T)}.codon button.new{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:3px}.codon b{font:700 20px/1.3 "Familjen Grotesk",sans-serif}.gene{cursor:pointer}
+@media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}.cols{columns:1}.in{padding:40px 16px}}@media(max-width:560px){.lab text{font-size:23px}.lab text.m{font-size:21px}.lab text.e{font-size:17px}.eq{font-size:13px;padding:10px}}
+</style>
+
+<section class="lesson" id="align"><div class="in"><header><h2>The best alignment is the best walk across a grid</h2><p class="ref">Chapter 2, section 2.2, pages 11–15</p></header>
+<div class="two"><div>
+<p>Put sequence V on one side of a grid and W on the other. A diagonal step pairs two letters. A straight step pairs one letter with a gap. So every alignment is a walk from corner to corner, and its score is the sum of its steps.</p>
+<p>There are far too many walks to try. But the best walk to any point must arrive from one of three neighbours, and must have been the best walk to that neighbour. So each score needs only three others:</p>
+<div class="eq">S(i, j) = max of
+  S(i−1, j−1) + match or mismatch
+  S(i−1, j)   − gap
+  S(i, j−1)   − gap</div>
+<p>Fill the table once, then walk back from the end. The work grows with the product of the two lengths.</p>
+</div><div>
+<p><b>Local alignment</b> (Smith–Waterman) adds a fourth choice, 0, so a walk can start fresh anywhere. The answer is the tallest pin on the table, wherever it stands. Use it when only part of the two sequences is related.</p>
+<p>For whole genomes even this is too slow. Programs first find short <b>anchors</b> that match exactly, chain them in order, and fill in only the narrow strip around the chain. The <a href="#seeds">seeds lesson</a> shows how anchors are found.</p>
+<h3>One pin, worked out</h3><div id="pin"></div>
+<p class="note">The opening example is the book’s Figure 2.2. Its caption says V is ACCTGC, but the picture shows ATCTGC, which is what is used here. With a match worth 1 and both penalties 1, either spelling scores 2.</p>
+</div></div><div class="quiz"></div></div></section>
+
+<section class="lesson" id="fold"><div class="in"><header><h2>RNA folds by the same trick, applied to intervals</h2><p class="ref">Chapter 2, section 2.3.1, page 20</p></header>
+<div class="two"><div>
+<p>A single RNA strand folds back and pairs with itself: G with C, A with U, and more weakly G with U. The simplest model of the fold is the one with the most pairs, as long as no two arcs cross.</p>
+<p>Let S(i, j) be the most pairs possible between letters i and j. Look at the two end letters:</p>
+<div class="eq">S(i, j) = max of
+  S(i+1, j−1) + 1     i pairs with j
+  S(i+1, j)           i is left alone
+  S(i, j−1)           j is left alone
+  S(i, k) + S(k+1, j) split at some k</div>
+<p>Short intervals come first, then longer ones built from them. The last rule makes it cubic, O(n³).</p>
+<p>Real programs minimise energy rather than count pairs, but the recursion has the same shape. Crossing arcs, called <b>pseudoknots</b>, break the recursion and cost far more to handle.</p>
+</div><div class="lab" id="l-fold"></div></div><div class="quiz"></div></div></section>
+
+<section class="lesson violet" id="hmm"><div class="in"><header><h2>A hidden Markov model lets neighbours vote</h2><p class="ref">Chapter 4, sections 4.2–4.3, pages 56–63</p></header>
+<div class="iso" id="m-hmm"></div>
+<div class="two" style="margin-top:18px"><div class="lab" id="l-hmm"></div><div>
+<p>Some stretches of DNA are rich in C and G. Suppose each letter was written by one of two hidden authors: an <b>island</b> that prefers C and G, or a <b>background</b> that prefers A and T. The author rarely changes. Who wrote each letter?</p>
+<p>One letter says little. The model combines what it emits with how likely the author is to stay:</p>
+<div class="eq">Pr(H, X) = start · ∏ emit(letter) · ∏ move(state → state)</div>
+<p>On the machine, each rocker feels its own letter, and the springs are the chance of staying. Stiff springs make neighbours agree. Set staying to 50% and the springs go limp: every rocker follows its own letter only.</p>
+<p>The rockers show <b>posterior decoding</b>, the probability for each position, from the forward and backward sums. The pegs in front show <b>Viterbi</b>, the one best path for the whole row. They usually agree, but they answer different questions.</p>
+<p>Gene finders work this way, with states for coding, intron and intergenic DNA.</p>
+</div></div><div class="quiz"></div></div></section>
+
+<section class="lesson" id="shift"><div class="in"><header><h2>Count matches at every shift with one transform</h2><p class="ref">Chapter 5, section 5.4, pages 108–111</p></header>
+<div class="two"><div>
+<p>Slide B along A without gaps and count matching letters at each shift. Done directly, n shifts of n letters cost about n² comparisons.</p>
+<p>Now make a row of 0s and 1s for each letter: 1 where A has a C, 0 elsewhere, and the same for B. Reverse one row, and the count of C–C matches at every shift is a <b>convolution</b> of the two. The fast Fourier transform does a convolution in n log n steps.</p>
+<p>Do it once for each of the four letters and add them up. That gives every shift at once, in O(|Σ| n log n), where |Σ| is the size of the alphabet.</p>
+<p>It is the same convolution as in signal filtering. The tall bar is a matched filter finding its signal.</p>
+</div><div class="lab" id="l-shift"></div></div><div class="quiz"></div></div></section>
+
+<section class="lesson pink" id="seeds"><div class="in"><header><h2>A gap-toothed comb finds more than a solid one</h2><p class="ref">Chapter 6, sections 6.3–6.4, pages 121–128</p></header>
+<div class="iso" id="m-seeds"></div>
+<div class="two" style="margin-top:18px"><div class="lab" id="l-seeds"></div><div>
+<p>To search a genome, BLAST looks first for 11 matching letters in a row, a <b>seed</b>, and only aligns around the hits. A true match with no seed in it is missed.</p>
+<p>Each column of the block is one column of an alignment. Matches are holes, mismatches are standing pins. The comb drops when every tooth finds a hole.</p>
+<p>Now remove some positions, so the comb still has 11 teeth but spreads them out. The chance at any one position is the same, p¹¹. Yet the comb finds many more alignments. Why?</p>
+<p>When a solid comb drops once, it probably drops again one step on, because 10 of its 11 columns are already known to match. Those repeat hits are wasted. A spaced comb shifted by one lands on mostly new columns, so its hits are more independent and spread over more alignments:</p>
+<div class="eq">Pr(at least one hit) = E[hits] / E[hits, given at least one]</div>
+<p>The top barely changes. The bottom gets smaller, so the result grows.</p>
+<p class="note">Page 127 of the book first says this bottom number is greater for spaced seeds. Its own argument a few lines later, and the numbers here, show it is smaller.</p>
+</div></div><div class="quiz"></div></div></section>
+
+<section class="lesson" id="clusters"><div class="in"><header><h2>Genes that stay together through the shuffling</h2><p class="ref">Chapter 8, sections 8.2–8.4, pages 180–188</p></header>
+<div class="two"><div>
+<p>Chromosomes break and rejoin. An <b>inversion</b> flips a segment: its genes reverse order and change strand. After many inversions two genomes hold the same genes in different orders.</p>
+<p>Number the genes 1, 2, 3… along the first genome and read off the second. Two ways to say that genes stayed together:</p>
+<p>A <b>conserved segment</b> keeps the same order and strand in both, or exactly the reverse of both.</p>
+<p>A <b>common interval</b> is looser. The same set of genes is contiguous in both genomes, in any order. In the second genome, that is any run whose largest number minus its smallest is one less than its length.</p>
+<p>There can be very many common intervals, up to n(n+1)/2. The <b>strong</b> ones overlap no other. They nest like boxes in boxes, so there are fewer than 2n of them, and together they generate all the rest.</p>
+</div><div class="lab" id="l-clusters"></div></div><div class="quiz"></div></div></section>
+
+<section class="lesson" id="primers"><div class="in"><header><h2>Cover every target with the fewest primers</h2><p class="ref">Chapter 11, pages 241–249</p></header>
+<div class="two"><div>
+<p>PCR copies a stretch of DNA between two short <b>primers</b>. Multiplex PCR copies many targets in one tube, and a primer can serve several of them. Fewer primers means a cheaper and cleaner reaction.</p>
+<p>In its basic form this is <b>set cover</b>: each primer covers some targets, and we want the fewest primers that cover them all. No fast exact method is known, and there is good evidence that none exists.</p>
+<p><b>Greedy</b> is simple: always take the primer that covers the most uncovered targets. It can miss the best answer, but only by a limited factor. The chapter proves a bound for a more general version:</p>
+<div class="eq">greedy ≤ (1 + ln Δ) × best</div>
+<p>Δ is the largest gain any primer offers. The chapter’s real problem also needs a forward and a reverse primer close enough together, which this small board leaves out.</p>
+</div><div class="lab" id="l-primers"></div></div><div class="quiz"></div></div></section>
+
+<section class="lesson pink" id="impute"><div class="in"><header><h2>Fill a hole from genes that behave alike</h2><p class="ref">Chapter 14, pages 304–307</p></header>
+<div class="two"><div>
+<p>A microarray measures thousands of genes over several samples. Dust and scratches spoil some spots, but most analyses need a full table.</p>
+<p>The row average is an easy guess, but it ignores the pattern across samples. <b>KNNimpute</b> finds the K genes most like this one in the other samples, and averages their values in the missing column. Closer genes count more, with weight 1/distance.</p>
+<p>To score a method, hide values you know and compare. The usual measure is the root mean square error:</p>
+<div class="eq">RMSE = √( mean of (true − filled)² )</div>
+<p>The chapter argues for a more practical test: does a classifier trained on the filled table still sort the samples correctly?</p>
+</div><div class="lab" id="l-impute"></div></div><div class="quiz"></div></div></section>
+
+<section class="lesson" id="meta"><div class="in"><header><h2>Several weak studies can make one strong result</h2><p class="ref">Chapter 15, pages 329–340</p></header>
+<div class="two"><div>
+<p>Four labs test the same gene on different platforms. Their raw numbers can’t be compared, but their p-values can.</p>
+<p>If a gene does nothing, its p-value is equally likely to be anything from 0 to 1. Then −2 ln p follows a chi-square distribution with 2 degrees of freedom, and independent studies simply add. This is <b>Fisher’s method</b>, or the sum of logs:</p>
+<div class="eq">P = −2 (ln p₁ + ln p₂ + … + ln p_L)
+P ~ chi-square with 2L degrees of freedom</div>
+<p>Four results just short of significance can together be hard to explain by chance. The reverse holds too: one tiny p-value can carry the total on its own, so look at the parts before trusting the sum.</p>
+<p>With thousands of genes you must also correct for <b>multiple testing</b>.</p>
+</div><div class="lab" id="l-meta"></div></div><div class="quiz"></div></div></section>
+
+<section class="lesson violet" id="phase"><div class="in"><header><h2>A genotype hides which copy each letter is on</h2><p class="ref">Chapters 16–17, pages 355–356 and 373–375</p></header>
+<div class="two"><div>
+<p>You carry two copies of each chromosome. A standard test reports the pair of letters at each variable site (SNP), but not which copy each one is on. The two underlying sequences are <b>haplotypes</b>, and recovering them is <b>phasing</b>.</p>
+<p>Where both copies agree there is no doubt. With s sites that differ, the genotype fits this many haplotype pairs:</p>
+<div class="eq">2^(s−1)</div>
+<p>The way out is the population. Haplotypes are inherited in blocks, so a few common ones account for most people. If you know their frequencies and people pair at random, each explanation gets a probability.</p>
+<p>In practice the frequencies are unknown too, and must be estimated together with the phases, for example by the EM algorithm. Chapter 16 uses a hidden Markov model whose states are a few ancestral haplotypes.</p>
+</div><div class="lab" id="l-phase"></div></div><div class="quiz"></div></div></section>
+
+<section class="lesson" id="partners"><div class="in"><header><h2>Proteins that travel together probably work together</h2><p class="ref">Chapter 21, section 21.2, pages 466–471</p></header>
+<div class="two"><div>
+<p>Two proteins in the same pathway are of little use apart. So across many genomes they tend to be kept together or lost together. Mark presence as 1 and absence as 0, and each protein gets a <b>phylogenetic profile</b>. Similar profiles suggest a partnership.</p>
+<p><b>Hamming distance</b> counts the genomes where two profiles differ. <b>Mutual information</b> asks how much one profile tells you about the other. The chapter reports that it predicts better.</p>
+<p>The two disagree on an opposite profile. Hamming calls it the worst match. Mutual information calls it perfect, because one protein’s presence tells you exactly about the other. And a protein found in every genome looks close by Hamming but carries no information.</p>
+<p>The <b>mirror tree</b> method goes further and compares the evolutionary distances of the two families. A correlation above about 0.8 predicts an interaction, though roughly a third of those predictions are wrong.</p>
+</div><div class="lab" id="l-partners"></div></div><div class="quiz"></div></div></section>
+
+<section class="lesson pink" id="slice"><div class="in"><header><h2>Now in Python: a sequence is a string you can slice</h2><p class="ref">Bassi, sections 3.1 and 3.4, pages 40–44 and 51–52</p></header>
+<div class="two"><div>
+<p>The rest of the page turns to code. DNA in Python is text, and most work on it starts by cutting out a piece with <b>slice</b> notation, <b>seq[start:stop:step]</b>.</p>
+<p>Think of the numbers as marks <b>between</b> the letters, starting at 0 before the first one. You take what lies between two marks. That is why seq[0:3] gives three letters, and why seq[0:3] and seq[3:6] fit together with nothing lost or repeated.</p>
+<p>Negative numbers count from the right end. Leave one out and Python goes all the way to that end. A step of 3 takes the first letter of every codon, and a step of −1 reverses the sequence.</p>
+<p>Biologists count letters from 1 and include the last one. Python counts from 0 and leaves it out. Mixing the two is the most common bug in sequence code.</p>
+</div><div class="lab" id="l-slice"></div></div><div class="quiz"></div></div></section>
+
+<section class="lesson" id="sets"><div class="in"><header><h2>Compare two gene lists with one symbol</h2><p class="ref">Bassi, section 3.6, pages 59–63</p></header>
+<div class="two"><div>
+<p>Two experiments each give a list of genes. Which are in both? Which are new in the second? You could write loops. A <b>set</b> does it in one symbol.</p>
+<p>A set is a collection with no order and no repeats. Four operators cover almost every question about two of them: <b>&amp;</b> for both, <b>|</b> for either, <b>−</b> for one but not the other, and <b>^</b> for exactly one.</p>
+<p>Only the minus depends on the order: A − B and B − A are different questions.</p>
+<p>Turning a list into a set also removes duplicates, which is a quick way to count how many different sequences a file holds.</p>
+</div><div class="lab" id="l-sets"></div></div><div class="quiz"></div></div></section>
+
+<section class="lesson" id="codons"><div class="in"><header><h2>Six ways to read the same DNA</h2><p class="ref">Bassi, section 9.3.2, pages 163–165, and codon tables, pages 189–190</p></header>
+<div class="two"><div>
+<p>Three letters of DNA, a <b>codon</b>, stand for one amino acid. Where you start counting decides everything: move by one letter and every codon changes. Three starting points on each of two strands give six <b>reading frames</b>.</p>
+<p>There are 64 codons for 20 amino acids and a stop signal, so most amino acids have several. A change in the third letter often makes no difference.</p>
+<p>Biopython wraps a sequence in a <b>Seq</b> object, which slices like a string and also knows how to translate itself and find its other strand.</p>
+<p class="note">The book’s examples pass an alphabet along with each sequence. Biopython dropped alphabets in 2020, so current code leaves them out, as here.</p>
+</div><div class="lab" id="l-codons"></div></div><div class="quiz"></div></div></section>
+
+<section class="lesson violet" id="charge"><div class="in"><header><h2>A loop, a dictionary, and a bug that stays silent</h2><p class="ref">Bassi, section 4.5.1, pages 80–81</p></header>
+<div class="two"><div>
+<p>Estimate the charge of a protein by adding up the charges of its amino acids. A <b>dictionary</b> holds the charge for each letter, a <b>for</b> loop walks along the protein, and a running total does the rest.</p>
+<p>Most amino acids carry no charge and aren’t in the dictionary. Asking for a missing key stops the program with an error, so the code uses <b>get(aa, 0)</b>, which answers 0 instead.</p>
+<p>That convenience has a price. If you ask for the wrong thing, you also get 0, and nobody tells you.</p>
+<p class="note">Listing 4.14 in the book does exactly this. It prints <b>get(’aa’, 0)</b> with quotes, which returns 0 for every letter, so every protein comes out at −0.002. Press the second button to see it.</p>
+</div><div class="lab" id="l-charge"></div></div><div class="quiz"></div></div></section>
+
+<section class="lesson" id="window"><div class="in"><header><h2>Slide a window to find the best place for a primer</h2><p class="ref">Bassi, section 4.5.2, pages 81–83</p></header>
+<div class="two"><div>
+<p>You know a protein and want a PCR primer for its gene. Each amino acid could have been written with one to six codons, so you want a stretch with as few choices as possible. Methionine (M) and tryptophan (W) are ideal, with one codon each. Leucine, serine and arginine have six.</p>
+<p>A <b>sliding window</b> answers it: add up the codon counts for the first 15 amino acids, move along by one, and repeat. Keep the lowest total. 15 amino acids are 45 letters of DNA, enough room to place a primer.</p>
+<p>A protein of length n has n − w + 1 windows of length w. The + 1 is easy to forget, and then the last window is never tested.</p>
+<p class="note">Listing 4.17 in the book forgets it. The protein here is chosen so that the best stretch is the last one. Compare the two buttons.</p>
+</div><div class="lab" id="l-window"></div></div><div class="quiz"></div></div></section>
+
+<section class="lesson" id="regex"><div class="in"><header><h2>Describe a motif once, and find it everywhere</h2><p class="ref">Bassi, chapter 13, pages 285–297, and section 9.3.14, pages 196–197</p></header>
+<div class="two"><div>
+<p>Many biological signals are not fixed words. A sugar attaches to N, then anything but P, then S or T, then again anything but P. A <b>regular expression</b> says that in one short line:</p>
+<div class="eq">[ST]     S or T
+[^P]     anything but P
+.        any letter
+{3}      exactly three times
+{3,}     three or more
+*  +  ?  any number, at least one, at most one
+(?:GC)   treat GC as one unit
+A|B      A or B</div>
+<p><b>PROSITE</b>, the database of protein motifs, has its own spelling. Turning it into a regular expression takes a few replacements: drop the hyphens, and change {P} to [^P], x to a dot, and (2) to {2}.</p>
+</div><div class="lab" id="l-regex"></div></div><div class="quiz"></div></div></section>
+
+<section class="lesson pink" id="digest"><div class="in"><header><h2>Cut DNA with enzymes and read the pieces on a gel</h2><p class="ref">Bassi, section 9.3.15, pages 197–200</p></header>
+<div class="iso" id="m-digest"></div>
+<div class="two" style="margin-top:18px"><div class="lab" id="l-digest"></div><div>
+<p>A <b>restriction enzyme</b> cuts DNA wherever it finds its own short word. EcoRI looks for GAATTC and cuts after the G. Six fixed letters turn up about once in 4⁶ = 4,096 by chance, four letters about once in 256.</p>
+<p>To see the pieces, load them into a gel and switch on the current. DNA is negatively charged, so it runs to the positive electrode. Small pieces slip through the gel faster, and the distance falls with the <b>logarithm</b> of the length. Run it too long and the small ones leave the gel.</p>
+<p>Lane L is a ladder of known sizes: 1,200, 900, 700, 500, 400, 300, 200 and 100 letters. Lanes 1 to 5 are EcoRI, BamHI, HindIII, SmaI and HaeIII, each alone. Lane 6 is your own mix.</p>
+<p>Long pieces look brighter because the dye binds along their whole length.</p>
+<p class="note">Page 198 of the book has the <b>linear</b> setting the wrong way round. In Biopython it is True unless you say otherwise, and you set it to False for circular DNA such as a plasmid.</p>
+</div></div><div class="quiz"></div></div></section>
+
+<section class="lesson" id="melt"><div class="in"><header><h2>Two primers must melt at the same temperature</h2><p class="ref">Bassi, section 9.3.16, pages 200–201, and chapter 18, pages 335–336</p></header>
+<div class="two"><div>
+<p>A primer sticks to its target when it is cool and lets go when it is hot. The <b>melting temperature</b> is where half of the copies have let go. PCR uses two primers at one temperature, so theirs should be within a few degrees.</p>
+<p>The quick rule counts letters: 4 °C for each G or C, and 2 °C for each A or T. G–C pairs hold with three hydrogen bonds, A–T pairs with two.</p>
+<p>The better method, <b>nearest neighbour</b>, looks at pairs of letters, because most of the strength comes from each base stacking on the next. So two primers with the same letters in another order can melt at different temperatures. The quick rule can’t see that.</p>
+<p class="note">The book calls Tm_staluc, which Biopython has since removed. Tm_NN gives the same number: 42.21 °C for the book’s example, which is the forward primer here.</p>
+</div><div class="lab" id="l-melt"></div></div><div class="quiz"></div></div></section>
+
+<style>.sa{display:grid;grid-template-columns:auto minmax(0,1fr) auto;font:700 17px/1.3 "JetBrains Mono",Consolas,monospace}.sa>b{font:600 15px/1.3 "Source Sans 3",sans-serif;color:var(--soft);padding:0 10px 4px}.sa>div{display:grid;grid-template-columns:subgrid;grid-column:1/-1;border-left:5px solid transparent;opacity:.55}.sa>div>span{padding:3px 10px;overflow:hidden}.sa>.in{opacity:1;border-color:var(--ink);max-width:none;margin:0;padding:0}.sa>.hit{opacity:1;border-color:var(--hot);background:color-mix(in oklab,var(--hot) 22%,var(--bg))}.sa>.mid{outline:2px solid var(--ink);outline-offset:-2px}.sa i,.wrap i{font-style:normal}.sa u{text-decoration-thickness:3px;text-underline-offset:3px}
+.cell.p0{border-bottom:5px solid var(--ink)}.cell.p1{border-bottom:5px solid var(--hot)}.cell.p2{border-bottom:5px solid var(--C)}.cell.err{background:color-mix(in oklab,var(--hot) 30%,var(--card))}#zpf{letter-spacing:.06em}#zpf .on{background:var(--fill);color:var(--onfill)}#zpf .tried{background:color-mix(in oklab,var(--soft) 28%,var(--bg))}button:disabled{opacity:.45;cursor:default}
+.lab text.q{font:700 13px "JetBrains Mono",monospace}.lab text.w{font-size:18px}.term{cursor:pointer}.term:focus-visible{outline:none}.term:focus-visible rect{stroke-width:5}.keybox{display:inline-block;width:14px;height:14px;border-radius:2px;vertical-align:-1px}
+.te i{font-style:normal;padding:2px 0}.te .site{background:color-mix(in oklab,var(--G) 33%,var(--card))}.te .ltr{background:color-mix(in oklab,var(--hot) 33%,var(--card))}.te .core{background:color-mix(in oklab,var(--soft) 33%,var(--card))}.te .ch{box-shadow:inset 0 -4px var(--ink)}
+.km{font-size:18px}.km .rep{background:color-mix(in oklab,var(--hot) 22%,var(--bg))}.km .known{box-shadow:inset 0 -3px var(--ink)}
+.ex{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;gap:10px 14px;align-items:center;font-variant-numeric:tabular-nums}.ex>b{font-size:15px;color:var(--soft)}.two-bars i{display:block;height:11px;border-radius:2px;min-width:2px;margin-bottom:2px}.two-bars small{font-size:14px}@media(max-width:560px){.ex{gap:10px 8px;font-size:15px}.lab text.q{font-size:14px}.lab text.w{font-size:21px}}</style>
+<section class="lesson pink" id="index"><div class="in"><header><h2>Now with plants: sort the endings, and any word is quick to find</h2><p class="ref">Edwards, chapter 17, pages 317–320, and chapter 13, pages 242–243</p></header>
+<div class="two"><div>
+<p>A plant genome can hold billions of letters, and one sequencing run gives millions of short reads to look up in it. Scanning the genome once per read is hopeless.</p>
+<p>So sort it first. Take every ending of the text and put them in alphabetical order. This <b>suffix array</b> works like a dictionary: open it in the middle, decide which half holds your word, and repeat. Twice as much text costs only one more step.</p>
+<p>The column of letters that stand just <b>before</b> each ending is the <b>Burrows–Wheeler transform</b>. It squeezes well, because equal letters tend to stand together, and it is enough to search with. Read your word from the right, and each letter narrows the block of rows. The number of steps depends on the word, not on the genome.</p>
+<p>The $ marks the end of the text and sorts before every letter.</p>
+<p class="note">The book leaves the $ out, so its transform of this text has one letter fewer than yours. On page 318 the small table numbers two rows 9 and 6. By the full table on page 317 they are 8 and 5.</p>
+</div><div class="lab" id="l-index"></div></div><div class="quiz"></div></div></section>
+
+<section class="lesson" id="place"><div class="in"><header><h2>To allow two errors, cut the read in three</h2><p class="ref">Edwards, chapter 13, pages 243–250</p></header>
+<div class="two"><div>
+<p>An index finds exact words. But reads contain errors, and your plant differs from the reference. How do you find a place that almost fits?</p>
+<p>SOAP2 uses a neat trick. If a read has at most one mismatch, cut it in two, and one half must be perfect. For two mismatches, cut it in three. Look up each piece exactly, then compare the whole read only at the places that turn up.</p>
+<p>Repeats are the harder problem. If a read fits equally well in several places, SOAP2 can report none of them (−r 0), one at random (−r 1, the default) or all (−r 2). For finding variants, the chapters here choose none.</p>
+<p>The reference holds one stretch of 14 letters twice. Move the read into it, to a start between 7 and 9 or between 41 and 43.</p>
+<p class="note">On the Arabidopsis data in the chapter, the default settings placed 70.5% of the reads. SOAP2 itself is now rarely used. BWA, Bowtie 2 and minimap2 do this job today.</p>
+</div><div class="lab" id="l-place"></div></div><div class="quiz"></div></div></section>
+
+<section class="lesson" id="pileup"><div class="in"><header><h2>Which differences are real?</h2><p class="ref">Edwards, chapter 14, page 258, chapter 15, pages 273 and 280, and chapter 16, page 288</p></header>
+<div class="iso" id="m-pileup"></div>
+<div class="two" style="margin-top:18px"><div class="lab" id="l-pileup"></div><div>
+<p>Once the reads are placed, stack them over the reference and look down one column at a time. The programs that find <b>SNPs</b> (single-letter variants) do this for every letter of the genome. Viewers such as Tablet let you check by eye.</p>
+<p>Four columns of this rack differ from the reference. Only one is a good SNP. Click the letters at the front, and look for these signs:</p>
+<p><b>Both strands.</b> DNA is read in both directions. Some errors come from the letters around them and appear in one direction only.</p>
+<p><b>Different starting points.</b> PCR copies molecules before sequencing. Four copies of one molecule carry the same mistake and look like four witnesses.</p>
+<p><b>More than one read.</b> A lone difference is usually a sequencing error.</p>
+<p class="note">Dropping copies has a cost. In GBS, where an enzyme always cuts at the same place, honest reads also start at the same letter, so this test can’t tell them apart.</p>
+</div></div><div class="quiz"></div></div></section>
+
+<section class="lesson violet" id="skim"><div class="in"><header><h2>Read each plant once, and let its neighbours fill the gaps</h2><p class="ref">Edwards, chapter 16, pages 285–290</p></header>
+<div class="two"><div>
+<p>To map a trait you need the genotype of hundreds of plants. <b>Skim sequencing</b> reads the two parents deeply, 30 to 40 times over, to find where they differ. Each offspring is then read only 1 to 7 times.</p>
+<p>The offspring are <b>double haploids</b>: both copies of each chromosome are the same, so every site is purely A (from one parent) or B (from the other). If the reads at a site disagree, it is marked E.</p>
+<p>At such low depth many sites get no read. But a chromosome passes on in long blocks, so a gap between two A’s is almost surely A.</p>
+<p>Clean before you fill. A SNP that shows the same genotype in every plant is probably false, and it is removed.</p>
+<p class="note">Letters filled in from neighbours are shown pale. Each plant here has 24 SNPs on one chromosome. Real maps have thousands, so a wrongly filled site matters less, but a short gene conversion can still disappear.</p>
+</div><div class="lab" id="l-skim"></div></div><div class="quiz"></div></div></section>
+
+<section class="lesson" id="kmers"><div class="in"><header><h2>Find repeats by counting words</h2><p class="ref">Edwards, chapter 17, pages 293–300</p></header>
+<div class="two"><div>
+<p>Much of a plant genome is copies of itself. About 80% of the maize and wheat genomes comes from transposable elements, stretches of DNA that copy themselves and settle somewhere else.</p>
+<p>You can find copies without knowing what they look like. Slide along the sequence, write down every word of k letters, and count. A word that turns up too often marks a repeat.</p>
+<p>Everything hangs on <b>k</b>. Too short, and words repeat by pure chance. Too long, and a single changed letter hides an old copy.</p>
+<p>Programs choose k in different ways. PClouds takes log₄(n) + 1 for a genome of n letters, about 5 here. WindowMasker takes the smallest k with n/4ᵏ below 5, which is 3 here. Tallymer draws the curve under the sequence and takes the k where it stops climbing.</p>
+<p class="note">This sequence has 240 letters and four copies of one 20-letter element, underlined. Three of the copies have changed by one or two letters. The formulas are meant for whole genomes, and on a sequence this short they come out too low.</p>
+</div><div class="lab" id="l-kmers"></div></div><div class="quiz"></div></div></section>
+
+<section class="lesson pink" id="jump"><div class="in"><header><h2>A jumping gene leaves a signature</h2><p class="ref">Edwards, chapter 17, pages 295–296 and 307</p></header>
+<div class="two"><div>
+<p>An <b>LTR retrotransposon</b> copies itself into RNA, back into DNA, and slots the new copy into the genome. It carries the same stretch at both ends, the <b>long terminal repeats</b>.</p>
+<p>Landing leaves a mark. The cut in the DNA is staggered, and when the cell fills it in, a few letters of the <b>target site</b> end up on both sides.</p>
+<p>So there are two ways to look for one. Search by <b>structure</b>: two similar ends, each starting with TG and ending with CA, with the same short word outside. Or search by <b>similarity</b> to an element you already know. The first can find new families, the second still finds worn-out copies.</p>
+<p>The two ends are identical on the day of the jump and then change separately. How different they are tells you roughly how long ago it was.</p>
+<p class="note">Everything is shrunk to fit. Real LTRs are hundreds to thousands of letters long, and whole elements up to tens of thousands. The structure search here is strict: it accepts ends that are 80% alike but no change in a landmark.</p>
+</div><div class="lab" id="l-jump"></div></div><div class="quiz"></div></div></section>
+
+<section class="lesson" id="splice"><div class="in"><header><h2>An RNA read can jump over an intron</h2><p class="ref">Edwards, chapter 18, pages 339–341</p></header>
+<div class="two"><div>
+<p>To see which genes a root is using, sequence its RNA. But the cell has already cut the <b>introns</b> out, so a read can start in one exon and end in the next. In the genome those halves lie far apart, and no single stretch matches.</p>
+<p>TopHat works <b>exon first</b>. It places every read that fits in one piece. Then it cuts the leftover reads and places the pieces separately. Two pieces with a gap between them reveal a splice junction.</p>
+<p>Short pieces fit almost anywhere, so a piece must have a minimum length. The cell’s own signal helps too: nearly all introns begin with GT and end with AG.</p>
+<p>Leave out exon 2 and look at a read across the new junction. That is how alternative splicing shows up in the data.</p>
+<p class="note">TopHat and Cufflinks have been retired by their authors in favour of HISAT2 and StringTie. STAR is also widely used. The idea of split reads is the same.</p>
+</div><div class="lab" id="l-splice"></div></div><div class="quiz"></div></div></section>
+
+<section class="lesson violet" id="express"><div class="in"><header><h2>A read count is not an amount</h2><p class="ref">Edwards, chapter 18, pages 351–352 and 357–358</p></header>
+<div class="two"><div>
+<p>Count the reads that land on each gene and you have a measure of its activity. Almost. Two things spoil the comparison.</p>
+<p>A long transcript breaks into more fragments than a short one, so it gets more reads. And a sample that was sequenced twice as deeply gives twice the reads for everything.</p>
+<p><b>FPKM</b> corrects both: fragments per kilobase of transcript, per million mapped fragments.</p>
+<div class="eq">FPKM = reads
+     / (length in kb × million reads)</div>
+<p>The levels of the variants of one gene simply add up to the level of the gene.</p>
+<p><b>TPM</b> divides by length first and then scales each sample so all its genes add up to a million. That makes samples easier to compare.</p>
+<p class="note">The chapter stops at FPKM. Move the gene D slider to see what neither unit can repair. Programs such as DESeq2 and edgeR estimate a scaling factor from the genes that stay steady.</p>
+</div><div class="lab" id="l-express"></div></div><div class="quiz"></div></div></section>
+
+<section class="lesson" id="terms"><div class="in"><header><h2>A shared vocabulary that a computer can reason with</h2><p class="ref">Edwards, chapter 5, pages 89–98</p></header>
+<div class="two"><div>
+<p>One lab writes “stem”, another “internode”, a third works in Spanish. Search for one word and you miss the others. An <b>ontology</b> gives each thing one agreed name and number, and says how the things are related.</p>
+<p>The Plant Ontology does this for the parts and life stages of all green plants. In the release described here it linked its terms to genes and seeds about 2.25 million times.</p>
+<p>The links do the work. A stem <b>is a</b> shoot axis. A stem internode is <b>part of</b> a stem. So a gene filed under stem internode should turn up when you ask about the shoot axis, though nobody wrote that down.</p>
+<p>Not every link may be followed. A flower <b>develops from</b> a flower meristem, but that doesn’t make it one.</p>
+<p class="note">The terms and links are a small, simplified part of the real ontology. The genes and their numbers are made up. “Has part” links are drawn but never followed.</p>
+</div><div class="lab" id="l-terms"></div></div><div class="quiz"></div></div></section>
+
+<style>.chain{list-style:none;margin:20px 0 0;padding:0}.chain li{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:4px 36px;padding:13px 0;border-top:1px solid var(--rule)}.chain b{font:600 21px/1.2 "Familjen Grotesk",sans-serif}@media(max-width:700px){.chain li{grid-template-columns:minmax(0,1fr)}}footer{font-size:15px;color:var(--soft)}footer p{max-width:none}</style>
+<section class="violet" id="summary"><div class="in"><h2>Four ideas run through all of it</h2>
+<p class="big" id="score"></p><p style="margin-top:8px"><button type="button" id="reset">Clear my answers</button></p>
+<ol class="chain">
+<li><b>Build big answers from small ones</b><span><a href="#align">Alignment</a>, <a href="#fold">folding</a> and <a href="#hmm">Viterbi</a> are one method: keep the best result for each smaller problem and never work it out twice.</span></li>
+<li><b>Filter first, then look closely</b><span><a href="#seeds">Seeds</a>, <a href="#shift">shift counts</a> and <a href="#place">pieces of a read</a> spend a little work everywhere, so the costly method runs only where it matters.</span></li>
+<li><b>Accept a near-best answer with a guarantee</b><span><a href="#primers">Set cover</a> is too hard to solve exactly at scale. Greedy comes with a proven limit on how wrong it can be.</span></li>
+<li><b>Let the data share evidence</b><span><a href="#impute">Similar genes</a>, <a href="#meta">other studies</a>, <a href="#phase">the population</a>, <a href="#skim">neighbouring sites</a> and <a href="#partners">other genomes</a> each settle what one measurement can’t.</span></li>
+</ol>
+<h2 style="margin-top:52px">What to read next in the algorithms book</h2>
+<ol class="chain">
+<li><b>3. Graphs of biological processes</b><span>Read the order of events in signalling and complex assembly from the structure of an interaction graph.</span></li>
+<li><b>7. Phylogenetic networks</b><span>Compare evolutionary histories that a single tree can’t describe.</span></li>
+<li><b>9. Approximate gene clusters</b><span>Use integer linear programming when genes are duplicated or missing.</span></li>
+<li><b>10. DNA sequence processing</b><span>Choose the best set of non-overlapping local alignments, and tile a genome.</span></li>
+<li><b>12. Multiple alignment and motifs</b><span>Align many sequences at once, where exact methods become impractical, and find short shared patterns.</span></li>
+<li><b>13. Microarray layout</b><span>Arrange probes on a chip so that stray light spoils as few as possible.</span></li>
+<li><b>18. Disease association</b><span>Search case and control genotypes for combinations of variants linked to a disease.</span></li>
+<li><b>19–20. Molecules as graphs</b><span>Describe chemical structures by numbers, and search large databases of them.</span></li>
+</ol>
+<h2 style="margin-top:52px">What to read next in the Python book</h2>
+<ol class="chain">
+<li><b>5–8. Files, functions, errors and classes</b><span>Read FASTA and CSV files, split a program into functions, handle errors, and build your own sequence class.</span></li>
+<li><b>9. Biopython</b><span>Run and read BLAST searches, fetch records from NCBI, and convert between file formats.</span></li>
+<li><b>10–12. Web pages, XML and databases</b><span>Put a script behind a web form, and store results where you can query them.</span></li>
+<li><b>14–22. Graphics and full projects</b><span>Draw a heat map, clean vector DNA out of a batch of sequences, find splicing sites, and plot markers on a map.</span></li>
+</ol>
+<h2 style="margin-top:52px">What to read next in the plant book</h2>
+<ol class="chain">
+<li><b>1–2. GenBank and UniProt</b><span>Find, download and submit sequences, and read a curated protein entry line by line.</span></li>
+<li><b>3–4. KEGG and plant pathways</b><span>Go from a list of genes to the metabolic pathways they take part in.</span></li>
+<li><b>6–12. Plant genome databases</b><span>Use Ensembl Plants, Gramene, MaizeGDB and the wheat, grass and Brassica sites, and look up regions with TAGdb.</span></li>
+<li><b>15. Genotyping by sequencing</b><span>Follow a full pipeline from raw reads to filtered SNPs, and merge neighbouring SNPs that behave alike.</span></li>
+<li><b>17. Repeats, second half</b><span>Describe a repeat by a grammar, and search for patterns that regular expressions can’t express.</span></li>
+</ol></div></section>
+</main>
+<footer><div class="in" style="padding-top:22px;padding-bottom:22px"><p>Chapter and page numbers refer to I. I. Măndoiu and A. Zelikovsky (editors), Bioinformatics Algorithms: Techniques and Applications, Wiley, 2008. Lessons marked Bassi refer to S. Bassi, Python for Bioinformatics, second edition, CRC Press, 2017. Lessons marked Edwards refer to D. Edwards (editor), Plant Bioinformatics: Methods and Protocols, second edition, Humana Press, 2016. The explanations, questions, code and figures are original to this lesson. Expression values, haplotype frequencies, primers, profiles, gene sets, the DNA on the gel and all data in the plant lessons are made-up examples. Answers are saved in this browser only. The isometric figures use the Anatomy kit (MIT licence, see iso-kit-license.txt).</p></div></footer>
+<script type="module" src="app.js"></script>
+</body></html>
