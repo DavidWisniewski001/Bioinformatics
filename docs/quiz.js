@@ -112,4 +112,40 @@ export const QUIZ = {
     ["A gene is filed under stem internode. Should a search for shoot axis find it?", ["Yes", "No"], 0, "A stem internode is part of a stem, and a stem is a shoot axis, so the links lead there."],
     ["Why not simply search for the word in the text?", ["Text search is too slow", "Different people use different words for the same thing", "Words can’t be stored in a database"], 1, "An ontology gives each thing one name and number, and keeps the other words as synonyms."],
   ],
+  assembly: [
+    ["Protein A meets B, B meets C, but A and C never meet. What is the simplest order?", ["A leaves before C arrives", "A and C join together", "B arrives last"], 0, "B overlaps both of them, and A and C don’t overlap each other, so one is gone before the other comes."],
+    ["No order fits your network. What should you suspect first?", ["The assembly line doesn’t exist", "The experiment missed an interaction", "Two proteins are the same"], 1, "These experiments miss many contacts, and a single missing one is enough to break every order."],
+  ],
+  genetree: [
+    ["A split in the gene tree and one of its children land on the same point of the species tree. What happened?", ["Two species parted", "The gene was duplicated", "The gene was lost"], 1, "No species formed between the two splits, so the extra split must be the gene copying itself."],
+    ["A gene tree disagrees with the species tree. Does that prove the gene tree is wrong?", ["Yes", "No"], 1, "Duplication followed by loss gives a correct gene tree that differs from the species tree."],
+  ],
+  nearmiss: [
+    ["Why must you fix the size of the cluster?", ["The empty set would always win", "Large sets take longer to draw", "Genomes differ in length"], 0, "An empty set has nothing missing and nothing extra, so it costs 0."],
+    ["You make missing genes more expensive than extra ones. What happens to the stretches?", ["They tend to get longer", "They tend to get shorter", "They stay the same"], 0, "It now pays to stretch further and take in strangers to reach one more gene of the set."],
+  ],
+  tiling: [
+    ["A repeat of 200 letters lies between two unique pieces of 400. Tiles must be at least 500 long. What is best?", ["Leave both pieces out", "One tile of 1,000 across all three", "Two tiles of 400"], 1, "The tile earns 800 and pays 200, a total of 600. The pieces alone are too short."],
+    ["When is it not worth crossing a repeat?", ["When it is longer than the piece you gain", "When it lies near the end", "Never"], 0, "Each repeat letter costs as much as a unique letter earns."],
+  ],
+  motif: [
+    ["The search settles, but on a poor word. What do you do?", ["Start again from other places", "Run it longer", "Make the sequences longer"], 0, "Once settled, no single move helps, so only a different start can lead somewhere else."],
+    ["Why is one window left out before its new place is chosen?", ["To save time", "So that it doesn’t vote for itself", "Because it has errors"], 1, "If its own letters were counted, its old place would look better than it deserves."],
+  ],
+  chip: [
+    ["Two neighbouring spots are lit at exactly the same steps. How many risky borders lie between them?", ["None", "One for each step", "One for each letter"], 0, "A border is risky only when one side is lit and the other is dark."],
+    ["What does moving the probes to other places change?", ["The probes themselves", "Only who is next to whom", "The order of the letters"], 1, "Every probe is still made in the same steps. Only its neighbours change."],
+  ],
+  risk: [
+    ["You test 100 variants, none linked to the disease, at p < 0.05. How many will look linked, on average?", ["None", "5", "50"], 1, "Each has a 5% chance of passing by luck, and 100 × 0.05 = 5."],
+    ["Neither variant stands out alone, but the pair does. What does this show?", ["The data are wrong", "Testing one at a time can miss a cause", "Both variants are harmless"], 1, "Some effects appear only in combination, and single tests can’t see them."],
+  ],
+  carbon: [
+    ["Four carbons in a row have three bonds. What is the Wiener index?", ["6", "9", "10"], 2, "Cutting each bond gives 1 × 3, 2 × 2 and 3 × 1, and 3 + 4 + 3 = 10."],
+    ["Two molecules have eight carbons each. One is a long chain, one is compact. Which has the larger index?", ["The chain", "The compact one", "Both the same"], 0, "In a chain the carbons lie further apart, so the sum of the distances is larger."],
+  ],
+  molsearch: [
+    ["Your piece contains nitrogen. The fingerprint of a molecule says no nitrogen. What now?", ["Check it atom by atom", "Rule it out", "Count it as similar"], 1, "A piece can’t be inside a molecule that lacks one of its atoms."],
+    ["One molecule has 3 squares filled, another has 2, and they share 2. How alike are they?", ["2/3", "2/5", "1"], 0, "Shared squares divided by squares that either has: 2 / (3 + 2 − 2) = 2/3."],
+  ],
 };

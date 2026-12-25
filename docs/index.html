@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Bioinformatics algorithms</title>
-<meta name="claude:search" content="An interactive course on bioinformatics algorithms, Python for biology and plant genomics, drawing on textbooks by Mandoiu and Zelikovsky, by Bassi and by Edwards. In twenty-eight lessons learners change sequences, scores and code and watch the answer respond, from alignment, RNA folding and hidden Markov models to read mapping, SNP calling, repeats and RNA-Seq. Five isometric machines, including a pin table, a gel tank and a rack of reads. Check questions. In English, Spanish, Portuguese and Tagalog. Pink and violet page.">
+<meta name="claude:search" content="An interactive course on bioinformatics algorithms, Python for biology and plant genomics, drawing on textbooks by Mandoiu and Zelikovsky, by Bassi and by Edwards. In thirty-seven lessons learners change sequences, scores and code and watch the answer respond, from alignment, RNA folding and hidden Markov models to read mapping, SNP calling, repeats and RNA-Seq. Six isometric machines, including a pin table, a gel tank and a chip exposure tower. Check questions. In English, Spanish, Portuguese and Tagalog. Pink and violet page.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@600;700&family=JetBrains+Mono:wght@500;700&family=Source+Sans+3:wght@400;600;700&display=swap">
 <style>
@@ -81,6 +81,15 @@ dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr
 <p>Real programs minimise energy rather than count pairs, but the recursion has the same shape. Crossing arcs, called <b>pseudoknots</b>, break the recursion and cost far more to handle.</p>
 </div><div class="lab" id="l-fold"></div></div><div class="quiz"></div></div></section>
 
+<section class="lesson pink" id="assembly"><div class="in"><header><h2>Who joins first? Ask who meets whom</h2><p class="ref">Chapter 3, sections 3.4.1–3.4.2, pages 45–50</p></header>
+<div class="two"><div>
+<p>A ribosome is put together on an assembly line. Helper proteins join, do their work and leave. You can’t watch it happen, but experiments can tell you which proteins touch.</p>
+<p>Suppose every protein joins once and leaves once. Then each has one stretch of time, and two of them can meet only if their stretches overlap. A network that can be drawn this way is an <b>interval graph</b>, and it holds the order inside it.</p>
+<p>To read it, find the groups in which everyone touches everyone. Each group is a complex that existed at one moment. Now line the groups up so that no protein leaves and comes back.</p>
+<p>Real data have gaps. Remove one interaction and often no order fits any more. The missing link shows itself, because adding it makes an order possible again.</p>
+<p class="note">The six proteins are made up. The networks in the book are larger and messier, so its methods look for a nearly right order or add missing links by rule. They were used on yeast ribosomes and on the yeast mating signal.</p>
+</div><div class="lab" id="l-assembly"></div></div><div class="quiz"></div></div></section>
+
 <section class="lesson violet" id="hmm"><div class="in"><header><h2>A hidden Markov model lets neighbours vote</h2><p class="ref">Chapter 4, sections 4.2–4.3, pages 56–63</p></header>
 <div class="iso" id="m-hmm"></div>
 <div class="two" style="margin-top:18px"><div class="lab" id="l-hmm"></div><div>
@@ -112,6 +121,15 @@ dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr
 <p class="note">Page 127 of the book first says this bottom number is greater for spaced seeds. Its own argument a few lines later, and the numbers here, show it is smaller.</p>
 </div></div><div class="quiz"></div></div></section>
 
+<section class="lesson" id="genetree"><div class="in"><header><h2>The tree of a gene is not the tree of its species</h2><p class="ref">Chapter 7, section 7.5, pages 162–168</p></header>
+<div class="two"><div>
+<p>Build a tree from one gene in four species, and it may disagree with the species tree. That needn’t be an error. The gene has a history of its own.</p>
+<p>A gene can be <b>duplicated</b>, so that one species carries two copies that go separate ways. Later, copies get <b>lost</b>. If you then compare one species’ first copy with another’s second, the gene tree looks wrong.</p>
+<p>To recover the story, take each split in the gene tree and find the lowest point in the species tree that covers all the species below it. If a split and one of its children land on the <b>same</b> point, no new species formed between them. The gene itself must have doubled.</p>
+<p>The rest of the count is losses: places where a copy should have been passed on, but isn’t there.</p>
+<p class="note">This is the simplest explanation, with the fewest duplications and losses. Genes can also jump sideways between species, which is common in bacteria. The chapter covers that too, and it is much harder to compute.</p>
+</div><div class="lab" id="l-genetree"></div></div><div class="quiz"></div></div></section>
+
 <section class="lesson" id="clusters"><div class="in"><header><h2>Genes that stay together through the shuffling</h2><p class="ref">Chapter 8, sections 8.2–8.4, pages 180–188</p></header>
 <div class="two"><div>
 <p>Chromosomes break and rejoin. An <b>inversion</b> flips a segment: its genes reverse order and change strand. After many inversions two genomes hold the same genes in different orders.</p>
@@ -120,6 +138,24 @@ dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr
 <p>A <b>common interval</b> is looser. The same set of genes is contiguous in both genomes, in any order. In the second genome, that is any run whose largest number minus its smallest is one less than its length.</p>
 <p>There can be very many common intervals, up to n(n+1)/2. The <b>strong</b> ones overlap no other. They nest like boxes in boxes, so there are fewer than 2n of them, and together they generate all the rest.</p>
 </div><div class="lab" id="l-clusters"></div></div><div class="quiz"></div></div></section>
+
+<section class="lesson violet" id="nearmiss"><div class="in"><header><h2>Find gene clusters that are almost the same</h2><p class="ref">Chapter 9, sections 9.2.3–9.2.5, pages 205–206</p></header>
+<div class="two"><div>
+<p>The previous lesson looked for genes that stay together exactly. Evolution is less tidy. A cluster may lose a gene in one species and gain a stranger in another.</p>
+<p>So don’t ask for a perfect match. Choose a set of genes, then find the stretch of each genome that comes closest to it. Count what is <b>missing</b> from the stretch and what is <b>extra</b>, and give each a cost. The best cluster is the set with the lowest total.</p>
+<p>The size has to be fixed first. Otherwise the cheapest answer is always the empty set, which costs nothing.</p>
+<p>With eight genes you can try every set. With thousands you can’t, so the chapter writes the problem as an <b>integer linear program</b>, a list of yes-or-no choices with rules, and hands it to a general solver.</p>
+<p class="note">A dot is a gene with no relative in the other genomes. The genomes are made up, with four genes that belong together.</p>
+</div><div class="lab" id="l-nearmiss"></div></div><div class="quiz"></div></div></section>
+
+<section class="lesson pink" id="tiling"><div class="in"><header><h2>Cover a genome, and step over the repeats</h2><p class="ref">Chapter 10, section 10.3, pages 230–236</p></header>
+<div class="two"><div>
+<p>You want a chip that covers a whole chromosome with pieces of DNA. Nearly half of human DNA is repeats, which stick to the wrong partners, so you leave them out.</p>
+<p>Then a new problem appears. The unique DNA between the repeats is chopped into scraps, and many are too short to copy in the lab.</p>
+<p>The way out is to accept a little of what you don’t want. Give each unique letter +1 and each repeat letter −1, set a shortest and longest tile, and choose tiles that don’t overlap and have the <b>highest total</b>. A tile may cross a repeat if the unique DNA on both sides is worth more.</p>
+<p>The best choice comes from the same trick as alignment. Work along the genome, and at each point keep the best total so far: either skip this letter, or end a tile here.</p>
+<p class="note">In the chapter’s tests, tiling this way covered more of the unique DNA in every one of the five genomes, from worm to human.</p>
+</div><div class="lab" id="l-tiling"></div></div><div class="quiz"></div></div></section>
 
 <section class="lesson" id="primers"><div class="in"><header><h2>Cover every target with the fewest primers</h2><p class="ref">Chapter 11, pages 241–249</p></header>
 <div class="two"><div>
@@ -130,7 +166,26 @@ dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr
 <p>Δ is the largest gain any primer offers. The chapter’s real problem also needs a forward and a reverse primer close enough together, which this small board leaves out.</p>
 </div><div class="lab" id="l-primers"></div></div><div class="quiz"></div></div></section>
 
-<section class="lesson pink" id="impute"><div class="in"><header><h2>Fill a hole from genes that behave alike</h2><p class="ref">Chapter 14, pages 304–307</p></header>
+<section class="lesson" id="motif"><div class="in"><header><h2>Find a word that nobody spells the same way</h2><p class="ref">Chapter 12, sections 12.1 and 12.3, pages 260 and 264–267</p></header>
+<div class="two"><div>
+<p>Genes that switch on together often carry the same short signal in front of them, where a control protein binds. You have the sequences, but you don’t know the signal, or where it is, and the copies differ.</p>
+<p>If you knew the word, finding the places would be easy. If you knew the places, reading off the word would be easy. You know neither, so guess and improve.</p>
+<p>Put a window on each sequence at random. Lift one window out, count the letters in the others, and move the lifted window to where it fits those counts best. Repeat with the next. Bad guesses drift until two windows happen to agree, and then the rest fall into line.</p>
+<p>It can also settle on nonsense. That is why such programs start many times and keep the best result.</p>
+<p class="note">This version always takes the best place. Gibbs sampling, the method in the chapter, picks places at random with better ones more likely, which helps it escape. In a large test reported there, no program found real signals reliably, least of all in animals.</p>
+</div><div class="lab" id="l-motif"></div></div><div class="quiz"></div></div></section>
+
+<section class="lesson pink" id="chip"><div class="in"><header><h2>Grow a DNA chip with light, and keep the borders dark</h2><p class="ref">Chapter 13, sections 13.1–13.2 and 13.6, pages 280–286 and 298</p></header>
+<div class="iso" id="m-chip"></div>
+<div class="two" style="margin-top:18px"><div class="lab" id="l-chip"></div><div>
+<p>A DNA chip carries thousands of short probes, and they are all built at once, one letter at a time. A <b>mask</b> covers the chip. Light passes through its windows and prepares those spots, and then one letter is washed over the whole chip. It sticks only where the light has been.</p>
+<p>The letters come in a fixed order, A C G T, again and again. Move the slider to watch the probes grow.</p>
+<p>Light spreads. At the edge of a window, some leaks onto the dark spot next door and gives it a letter it shouldn’t have. So the number of <b>borders between lit and dark spots</b>, added up over all the steps, measures how risky a layout is.</p>
+<p>The probes are fixed, but their places aren’t. Neighbours that are lit and dark at the same steps have no border between them.</p>
+<p class="note">Twenty spots can already be arranged in more than two billion billion ways, and real chips have over a million. The chapter’s programs also shift when each letter is added, which cuts borders further.</p>
+</div></div><div class="quiz"></div></div></section>
+
+<section class="lesson" id="impute"><div class="in"><header><h2>Fill a hole from genes that behave alike</h2><p class="ref">Chapter 14, pages 304–307</p></header>
 <div class="two"><div>
 <p>A microarray measures thousands of genes over several samples. Dust and scratches spoil some spots, but most analyses need a full table.</p>
 <p>The row average is an easy guess, but it ignores the pattern across samples. <b>KNNimpute</b> finds the K genes most like this one in the other samples, and averages their values in the missing column. Closer genes count more, with weight 1/distance.</p>
@@ -157,6 +212,34 @@ P ~ chi-square with 2L degrees of freedom</div>
 <p>The way out is the population. Haplotypes are inherited in blocks, so a few common ones account for most people. If you know their frequencies and people pair at random, each explanation gets a probability.</p>
 <p>In practice the frequencies are unknown too, and must be estimated together with the phases, for example by the EM algorithm. Chapter 16 uses a hidden Markov model whose states are a few ancestral haplotypes.</p>
 </div><div class="lab" id="l-phase"></div></div><div class="quiz"></div></div></section>
+
+<section class="lesson" id="risk"><div class="in"><header><h2>Two harmless variants, one risky pair</h2><p class="ref">Chapter 18, sections 18.1 and 18.3, pages 395–397 and 401–404</p></header>
+<div class="two"><div>
+<p>To find what makes people prone to a disease, compare those who have it with those who don’t. Usually you test one variant at a time.</p>
+<p>But a disease can depend on a <b>combination</b>. Each variant alone looks innocent, and only together do they matter. So test combinations.</p>
+<p>The catch is their number. Six variants with three values each give 18 single tests, but 135 pairs and 540 triples. If you try enough combinations, some will fit by luck. A result must be corrected for <b>how many you could have picked</b>. The simplest way multiplies p by the number of tests.</p>
+<p>With a million variants trying every combination is hopeless. The chapter’s greedy search adds one condition at a time, always the one that removes the fewest sick people for each healthy one it removes.</p>
+<p class="note">These 40 people are made up, with one pair built in. Finding a link in a group doesn’t show that it causes the disease, or say much about any one person. The chapter notes that reported links often could not be repeated in other groups.</p>
+</div><div class="lab" id="l-risk"></div></div><div class="quiz"></div></div></section>
+
+<section class="lesson pink" id="carbon"><div class="in"><header><h2>One number for the shape of a molecule</h2><p class="ref">Chapter 19, sections 19.1–19.3, pages 419–422</p></header>
+<div class="two"><div>
+<p>Hexane and its four sisters all have six carbons and fourteen hydrogens. They differ only in how the carbons are joined, and yet they boil at different temperatures. Can a number capture the shape?</p>
+<p>In 1947 Harry Wiener proposed one. Count the bonds between every pair of carbons and add them all up. A long chain gives a large <b>Wiener index</b>, a compact ball a small one.</p>
+<p>He also found a shortcut. Cut one bond, and the molecule falls into two parts. Multiply the carbons on one side by those on the other. Add this up over all bonds and you get the same total, because every path between the two sides must cross that bond.</p>
+<p>Long molecules touch each other along more of their surface and hold on harder, so they tend to boil at higher temperatures. Tendencies have exceptions. Look closely at the two methylpentanes.</p>
+<p class="note">The book calls him Harold and gives the shortcut for trees only. In molecules with rings it needs changing. Such indices are used to guess the properties of possible drugs before anyone makes them. The boiling points are standard handbook values.</p>
+</div><div class="lab" id="l-carbon"></div></div><div class="quiz"></div></div></section>
+
+<section class="lesson violet" id="molsearch"><div class="in"><header><h2>Search a million molecules without checking every atom</h2><p class="ref">Chapter 20, sections 20.2.5 and 20.3, pages 447 and 450–456</p></header>
+<div class="two"><div>
+<p>A chemist asks which known molecules contain a certain piece. A molecule is a graph, atoms joined by bonds, so the computer must lay one graph over another. It tries atom after atom and steps back when it gets stuck. That is slow.</p>
+<p>So prepare a <b>fingerprint</b> for every molecule first: a row of yes-or-no answers. Does it have a benzene ring? A carbonyl (C=O)? A hydroxyl (OH)? Nitrogen?</p>
+<p>If your piece has a yes where the molecule has a no, the piece can’t be in there. Comparing two rows takes almost no time, and only what is left gets the slow check.</p>
+<p>The screen never throws out a true match, but it lets some <b>false alarms</b> through. Paracetamol has a carbonyl and a hydroxyl, but no acid group, because the two sit far apart.</p>
+<p>Fingerprints also show how <b>alike</b> two molecules are: squares they share, divided by squares that either has. This is the Tanimoto coefficient.</p>
+<p class="note">Real fingerprints have hundreds or thousands of squares. Molecules are stored as short text called SMILES, shown under the drawing. Small letters mean atoms in an aromatic ring.</p>
+</div><div class="lab" id="l-molsearch"></div></div><div class="quiz"></div></div></section>
 
 <section class="lesson" id="partners"><div class="in"><header><h2>Proteins that travel together probably work together</h2><p class="ref">Chapter 21, section 21.2, pages 466–471</p></header>
 <div class="two"><div>
@@ -238,6 +321,9 @@ A|B      A or B</div>
 <p class="note">The book calls Tm_staluc, which Biopython has since removed. Tm_NN gives the same number: 42.21 °C for the book’s example, which is the forward primer here.</p>
 </div><div class="lab" id="l-melt"></div></div><div class="quiz"></div></div></section>
 
+<style>:root{--onhot:light-dark(#fff,#23103f)}.violet{--onhot:#23103f}.pairs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.pairs .hint{outline:3px dashed var(--hot);outline-offset:-3px}.genes{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:3px;font:700 17px "JetBrains Mono",monospace;text-align:center;margin-top:6px}.genes span{padding:5px 0;border-radius:3px;background:var(--card)}.genes .has{background:var(--fill);color:var(--onfill)}.genes .extra{background:#ffc978;color:#26123f}
+.tap{cursor:pointer}.tap:focus-visible{outline:none}.tap:focus-visible circle,rect.tap:focus-visible{stroke:var(--hot);stroke-width:4;stroke-dasharray:none}.lines{font:700 min(17px,2.35vw + 1.2px)/1.65 "JetBrains Mono",monospace;white-space:pre;overflow-x:auto}@media(min-width:900px){.lines{font-size:16px}}.lines i{font-style:normal}.lines>div{opacity:.95;padding:0 4px;border-left:4px solid transparent;width:max-content}.lines .next{border-color:var(--hot)}.lines b{background:var(--card);outline:2px solid var(--ink);border-radius:2px}.lab text.logo{font:700 66px "JetBrains Mono",monospace}.mono{font-family:"JetBrains Mono",monospace;font-size:.85em}
+.mols{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:4px 14px;font-size:16px;margin:0 0 8px}.mols>*{display:grid;grid-template-columns:subgrid;grid-column:1/-1;align-items:center;text-align:left}.mols>button{padding:5px 10px;min-height:38px;font-size:16px}.mols .head{padding:0 11px;font-size:15px}.bits{display:inline-flex;gap:3px}.bits i{width:14px;height:14px;border:1.5px solid currentColor;border-radius:2px}.bits .on{background:currentColor}.mols .out{opacity:.65}.mols .yes,.mols .no{font-weight:700}@media(max-width:560px){.mols{gap:4px 8px;font-size:14px}.mols>button{font-size:14px;padding:5px 6px}.mols .head{padding:0 7px;font-size:13px}.bits i{width:11px;height:11px}}</style>
 <style>.sa{display:grid;grid-template-columns:auto minmax(0,1fr) auto;font:700 17px/1.3 "JetBrains Mono",Consolas,monospace}.sa>b{font:600 15px/1.3 "Source Sans 3",sans-serif;color:var(--soft);padding:0 10px 4px}.sa>div{display:grid;grid-template-columns:subgrid;grid-column:1/-1;border-left:5px solid transparent;opacity:.55}.sa>div>span{padding:3px 10px;overflow:hidden}.sa>.in{opacity:1;border-color:var(--ink);max-width:none;margin:0;padding:0}.sa>.hit{opacity:1;border-color:var(--hot);background:color-mix(in oklab,var(--hot) 22%,var(--bg))}.sa>.mid{outline:2px solid var(--ink);outline-offset:-2px}.sa i,.wrap i{font-style:normal}.sa u{text-decoration-thickness:3px;text-underline-offset:3px}
 .cell.p0{border-bottom:5px solid var(--ink)}.cell.p1{border-bottom:5px solid var(--hot)}.cell.p2{border-bottom:5px solid var(--C)}.cell.err{background:color-mix(in oklab,var(--hot) 30%,var(--card))}#zpf{letter-spacing:.06em}#zpf .on{background:var(--fill);color:var(--onfill)}#zpf .tried{background:color-mix(in oklab,var(--soft) 28%,var(--bg))}button:disabled{opacity:.45;cursor:default}
 .lab text.q{font:700 13px "JetBrains Mono",monospace}.lab text.w{font-size:18px}.term{cursor:pointer}.term:focus-visible{outline:none}.term:focus-visible rect{stroke-width:5}.keybox{display:inline-block;width:14px;height:14px;border-radius:2px;vertical-align:-1px}
@@ -334,21 +420,18 @@ A|B      A or B</div>
 <section class="violet" id="summary"><div class="in"><h2>Four ideas run through all of it</h2>
 <p class="big" id="score"></p><p style="margin-top:8px"><button type="button" id="reset">Clear my answers</button></p>
 <ol class="chain">
-<li><b>Build big answers from small ones</b><span><a href="#align">Alignment</a>, <a href="#fold">folding</a> and <a href="#hmm">Viterbi</a> are one method: keep the best result for each smaller problem and never work it out twice.</span></li>
-<li><b>Filter first, then look closely</b><span><a href="#seeds">Seeds</a>, <a href="#shift">shift counts</a> and <a href="#place">pieces of a read</a> spend a little work everywhere, so the costly method runs only where it matters.</span></li>
-<li><b>Accept a near-best answer with a guarantee</b><span><a href="#primers">Set cover</a> is too hard to solve exactly at scale. Greedy comes with a proven limit on how wrong it can be.</span></li>
+<li><b>Build big answers from small ones</b><span><a href="#align">Alignment</a>, <a href="#fold">folding</a>, <a href="#hmm">Viterbi</a> and <a href="#tiling">tiling</a> are one method: keep the best result for each smaller problem and never work it out twice.</span></li>
+<li><b>Filter first, then look closely</b><span><a href="#seeds">Seeds</a>, <a href="#shift">shift counts</a>, <a href="#place">pieces of a read</a> and <a href="#molsearch">fingerprints</a> spend a little work everywhere, so the costly method runs only where it matters.</span></li>
+<li><b>Accept a near-best answer, and know what it promises</b><span><a href="#primers">Set cover</a> is too hard to solve exactly at scale. Greedy comes with a proven limit on how wrong it can be. <a href="#chip">Swapping spots</a> and <a href="#motif">hunting a word</a> have no such promise, so start more than once.</span></li>
 <li><b>Let the data share evidence</b><span><a href="#impute">Similar genes</a>, <a href="#meta">other studies</a>, <a href="#phase">the population</a>, <a href="#skim">neighbouring sites</a> and <a href="#partners">other genomes</a> each settle what one measurement can’t.</span></li>
 </ol>
 <h2 style="margin-top:52px">What to read next in the algorithms book</h2>
 <ol class="chain">
-<li><b>3. Graphs of biological processes</b><span>Read the order of events in signalling and complex assembly from the structure of an interaction graph.</span></li>
-<li><b>7. Phylogenetic networks</b><span>Compare evolutionary histories that a single tree can’t describe.</span></li>
-<li><b>9. Approximate gene clusters</b><span>Use integer linear programming when genes are duplicated or missing.</span></li>
-<li><b>10. DNA sequence processing</b><span>Choose the best set of non-overlapping local alignments, and tile a genome.</span></li>
-<li><b>12. Multiple alignment and motifs</b><span>Align many sequences at once, where exact methods become impractical, and find short shared patterns.</span></li>
-<li><b>13. Microarray layout</b><span>Arrange probes on a chip so that stray light spoils as few as possible.</span></li>
-<li><b>18. Disease association</b><span>Search case and control genotypes for combinations of variants linked to a disease.</span></li>
-<li><b>19–20. Molecules as graphs</b><span>Describe chemical structures by numbers, and search large databases of them.</span></li>
+<li><b>1. Teaching biologists</b><span>Pevzner argues that biologists should learn how their tools work, not only which buttons to press.</span></li>
+<li><b>3. Compatible characters</b><span>Test whether traits can fit on one evolutionary tree, using the same kind of graph as the assembly line.</span></li>
+<li><b>7. Networks instead of trees</b><span>Compare histories in which branches join again, and merge many small trees into one.</span></li>
+<li><b>12. Aligning many sequences</b><span>Learn why three or more sequences are so much harder than two, and what programs do about it.</span></li>
+<li><b>18. Tag variants</b><span>Measure a few variants and predict the rest.</span></li>
 </ol>
 <h2 style="margin-top:52px">What to read next in the Python book</h2>
 <ol class="chain">

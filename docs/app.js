@@ -2,10 +2,11 @@ import { ISO_CSS } from "./iso-kit.js";
 import { LABS as ALGORITHMS } from "./labs.js";
 import { PYLABS } from "./pylabs.js";
 import { PLANTLABS } from "./plantlabs.js";
+import { GRAPHLABS } from "./graphlabs.js";
 import { QUIZ } from "./quiz.js";
 import { LANGS, savedLang, setLang, lang, t, translatePage } from "./i18n.js";
 
-const LABS = { ...ALGORITHMS, ...PYLABS, ...PLANTLABS };
+const LABS = { ...ALGORITHMS, ...PYLABS, ...PLANTLABS, ...GRAPHLABS };
 
 // The machines take their colours from the section they stand in.
 document.head.append(Object.assign(document.createElement("style"), { textContent: ISO_CSS + `
@@ -22,10 +23,10 @@ document.head.append(Object.assign(document.createElement("style"), { textConten
 .pin{cursor:pointer}.pin.sel>.iso-solid>.iso-top,.pin.sel>.iso-solid[data-lit]>.iso-top{fill:var(--ink)}.pin.feed>.iso-solid:last-child>.iso-top{fill:var(--G)}
 .cord{fill:none;stroke:var(--lit);stroke-width:4;stroke-linecap:round}.ball circle{fill:var(--ink)}.ball .shine{fill:#fff;opacity:.5}
 .base{font-family:"JetBrains Mono",Consolas,monospace;font-weight:700}.key{cursor:pointer}.hole{fill:light-dark(#5c4570,#14060d)}.band{fill:light-dark(#d81b60,#ff7fa8)}.band.ladder{fill:light-dark(#4a1d8c,#d9c2ff)}.dye{fill:#2f7bd9;opacity:.35}.buffer{fill:light-dark(#dfeaf8,#3b2a4a)}.wire{stroke-width:2.4!important}.wire.pos{stroke:#d81b60!important}.wire.neg{stroke:#26123f!important}.neg .iso-solid[data-lit]>.iso-top{fill:#3a2a50}.neg .iso-solid[data-lit]>.iso-shade{fill:#26123f}.window{fill:light-dark(#fff,#1a0c14)}
-.odd{fill:light-dark(#ffd1df,#7a1f3f);stroke:var(--lit);stroke-width:1.2}.violet .odd{fill:#ffe0ea}.strands .fwd>.iso-solid>.iso-top{fill:light-dark(#bfe8cb,#2c6b42)}.strands .rev>.iso-solid>.iso-top{fill:light-dark(#bcd3ff,#2f4f94)}
+.beam{fill:light-dark(#ffd84d,#ffe27a);fill-opacity:.26;stroke:none;pointer-events:none}.pane{fill:light-dark(#ffe58a,#c79a1e)}.violet .pane{fill:#ffe58a}.shut{fill:light-dark(#7d6b98,#160d24)}.clash{stroke:var(--lit);stroke-width:5;stroke-linecap:round;fill:none}.spot{cursor:pointer}.odd{fill:light-dark(#ffd1df,#7a1f3f);stroke:var(--lit);stroke-width:1.2}.violet .odd{fill:#ffe0ea}.strands .fwd>.iso-solid>.iso-top{fill:light-dark(#bfe8cb,#2c6b42)}.strands .rev>.iso-solid>.iso-top{fill:light-dark(#bcd3ff,#2f4f94)}
 .tooth.bad>.iso-solid>.iso-shade{fill:var(--ink)}` }));
 
-const NAMES = { align: "Alignment", fold: "RNA folding", hmm: "Hidden states", shift: "Shifts", seeds: "Seeds", clusters: "Gene clusters", primers: "Primers", impute: "Missing values", meta: "Meta-analysis", phase: "Haplotypes", partners: "Partners", slice: "Slices", sets: "Sets", codons: "Codons", charge: "Charge", window: "Windows", regex: "Patterns", digest: "Gel", melt: "Melting", index: "Index", place: "Read placing", pileup: "Read pile", skim: "Skim genotypes", kmers: "Repeats", jump: "Jumping genes", splice: "Spliced reads", express: "Expression", terms: "Ontology" };
+const NAMES = { align: "Alignment", fold: "RNA folding", assembly: "Assembly line", hmm: "Hidden states", shift: "Shifts", seeds: "Seeds", genetree: "Gene trees", clusters: "Gene clusters", nearmiss: "Near clusters", tiling: "Tiling", primers: "Primers", motif: "Hidden words", chip: "DNA chips", impute: "Missing values", meta: "Meta-analysis", phase: "Haplotypes", risk: "Risk pairs", carbon: "Molecule shape", molsearch: "Molecule search", partners: "Partners", slice: "Slices", sets: "Sets", codons: "Codons", charge: "Charge", window: "Windows", regex: "Patterns", digest: "Gel", melt: "Melting", index: "Index", place: "Read placing", pileup: "Read pile", skim: "Skim genotypes", kmers: "Repeats", jump: "Jumping genes", splice: "Spliced reads", express: "Expression", terms: "Ontology" };
 const KEY = "bioinformatics-lesson-1";
 let answers = {};
 try { answers = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}

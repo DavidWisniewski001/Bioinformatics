@@ -1,7 +1,9 @@
-// Five isometric machines drawn with the Anatomy kit. Each takes its positions from a tested model.
+// Six isometric machines drawn with the Anatomy kit. Each takes its positions from a tested model.
 import * as k from "./iso-kit.js";
 import { hitsOf } from "./core.js";
 import { READS, PILE_REF, SPAN, column } from "./plantcore.js";
+import * as M from "./graphcore.js";
+import { COLS, ROWS4 } from "./graphcore.js";
 import { t } from "./i18n.js";
 
 const S = k.solidSvg, L = k.lineSvg, D = k.dotsSvg;
@@ -465,4 +467,57 @@ export function readRack(root, onPick) {
   svg.addEventListener("click", (e) => { const g = e.target.closest("[data-c]"); if (g) return onPick(+g.dataset.c); });
   drawBack(); drawRows();
   return { set(c, unique, strands) { const now = column(c, unique); state = { c, unique, counts: [..."ACGT"].map((x) => now.letters[x]) }; root.classList.toggle("strands", strands); run(); if (!frame) drawBack(); drawFrame(); } };
+}
+
+// 6. The exposure tower: a mask lets light down on some spots of a DNA chip, and those spots grow by one letter.
+export function exposureTower(root, onPick) {
+  const W = 1040, H = 800, C = 42, wide = COLS * C, deep = ROWS4 * C, UP = 196, base = { x: -58, y: -52, w: wide + 196, d: deep + 104, r: 10 };
+  const P = k.fitProjection([...k.boxCorners(base, -18, 0), ...k.boxCorners({ x: -30, y: -28, w: wide + 60, d: deep + 56 }, UP, 30)], W, H, { pad: 18, azimuth: 52, elevation: 38 });
+  const { svg, run } = mount(root, W, H, t("An exposure tower. A mask plate with square windows hangs over a DNA chip of twenty spots. Light falls through the windows, and each spot it reaches grows by one letter. Red lines mark where a lit spot lies beside a dark one."), tick);
+  svg.innerHTML = "<g></g><g></g><g></g>";
+  const [back, middle, front] = svg.children, at = (i) => [(i % COLS) * C, Math.floor(i / COLS) * C];
+  let state = null, drop = 1;
+  const post = (x, y) => S(k.cylinder(x, y, 9, 0, 6, P, 24), { tone: "mid" }) + S(k.cylinder(x, y, 4, 6, UP - 10, P, 18), { tone: "mid" }) + S(k.cylinder(x, y, 6.5, UP - 6, 6, P, 22), { tone: "mid" }) + L(k.knurl(x, y, 6.5, UP - 6, UP, 20, P), { tone: "faint" });
+  const cap = (x, y) => S(k.cylinder(x, y, 6.5, UP + 6, 9, P, 22, 1), { tone: "mid" }) + L(k.knurl(x, y, 6.5, UP + 6, UP + 14, 20, P), { tone: "faint" });
+  const X0 = -22, X1 = wide + 22, Y0 = -20, Y1 = deep + 20;
+  function drawBack() {
+    const bed = { x: -14, y: -12, w: wide + 28, d: deep + 24, r: 5 };
+    let out = plate(P, base, 11, 7) + post(X0, Y0) + strip(P, { x: -10, y: deep + 26, w: wide + 20, d: 7, r: 1 }, 0, C / 4, 4, [2, 4]);
+    out += S(k.slabOf(bed, 0, 7, P, 4, 0.8), { tone: "mid", inner: L(k.sideSeam(bed, 3, P, 4), { tone: "faint" }) });
+    out += [...k.corners(bed, 6)].map(([x, y]) => screw(P, x, y, 7, 1.6)).join("");
+    back.innerHTML = out;
+  }
+  function bottles() { // four letters in bottles, with the one in use lit
+    const x = wide + 98, rack = { x: x - 20, y: -26, w: 40, d: deep + 44, r: 3 };
+    let out = S(k.slabOf(rack, 0, 6, P, 4, 0.8), { tone: "mid", inner: L(k.sideSeam(rack, 3, P, 4), { tone: "faint" }) });
+    [..."ACGT"].forEach((c, i) => {
+      const y = i * 44 + 2, on = i === state.step % 4;
+      out += S(k.cylinder(x, y, 13, 6, 34, P, 30, 1.5), { tone: "hi", lit: on }) + L([12, 18, 24, 30].map((z) => k.sideArc(x, y, 13, z, P, 20)).join(""), { tone: "faint" }) + S(k.cylinder(x, y, 7, 40, 5, P, 24), { tone: "mid" }) + S(k.cylinder(x, y, 9.5, 45, 8, P, 26, 1), { tone: "mid" }) + L(k.knurl(x, y, 9.5, 45, 52, 24, P), { tone: "faint" }) + letter(k.topMatrix([x, y + 4.4], 53, P), c, 13);
+    });
+    return out;
+  }
+  function draw() {
+    if (!state) return;
+    const { layout, step, pick } = state, on = M.lit(layout, step), order = layout.map((_, i) => i).sort((a, b) => k.depthOf([...at(a), 0], P) - k.depthOf([...at(b), 0], P));
+    let out = "";
+    for (const i of order) {
+      const [x, y] = at(i), pad = { x: x + 4, y: y + 4, w: C - 8, d: C - 8, r: 2 }, e = M.embed(layout[i]); let n = 0, top = 10, body = S(k.slabOf(pad, 7, 3, P, 3, 0.4), { tone: "mid", lit: pick === i });
+      for (let s = 0; s <= step; s++) if (e[s]) {
+        const fresh = s === step, z = top + (fresh ? (1 - drop) * 46 : 0), block = { x: x + 9, y: y + 9, w: C - 18, d: C - 18, r: 2 };
+        body += S(k.slabOf(block, z, 9, P, 3, 0.8), { tone: "hi" }) + letter(k.topMatrix([x + C / 2, y + C / 2 + 6], z + 9, P), layout[i][n], 17); n++; if (!fresh || drop === 1) top += 9; else top += 9;
+      }
+      if (on[i]) { const c = [[8, 8], [C - 8, 8], [C - 8, C - 8], [8, C - 8]].flatMap(([a, b]) => [top, UP].map((z) => k.iso([x + a, y + b, z], P))); body += `<path class="beam" d="${k.pathOf(hull(c), true)}"/>`; }
+      out += `<g data-s="${i}" class="spot">${body}</g>`;
+    }
+    middle.innerHTML = out + post(X0, Y1) + post(X1, Y0) ;
+    const mask = { x: -30, y: -28, w: wide + 60, d: deep + 56, r: 5 };
+    let f = S(k.slabOf(mask, UP, 6, P, 4, 0.8), { tone: "mid", inner: L(k.sideSeam(mask, UP + 3, P, 4), { tone: "faint" }) }) + L(k.planOutline(k.insetPlan(mask, 4), UP + 6, P), { tone: "faint" });
+    layout.forEach((_, i) => { const [x, y] = at(i), w = { x: x + 4, y: y + 4, w: C - 8, d: C - 8, r: 1.5 }; f += `<g data-s="${i}" class="spot"><path class="iso-fill ${on[i] ? "pane" : "shut"}" d="${k.planOutline(w, UP + 6, P, 2)}"/>${L(k.planOutline(w, UP + 6, P, 2), { tone: on[i] ? "mid" : "faint", lit: pick === i })}</g>`; });
+    f += M.borders(layout, step).map(([a, b]) => { const [x, y] = at(b); return `<path class="clash" d="${b === a + 1 ? k.lineOnTop([x, y + 3], [x, y + C - 3], UP + 6, P) : k.lineOnTop([x + 3, y], [x + C - 3, y], UP + 6, P)}"/>`; }).join("");
+    front.innerHTML = bottles() + S(k.cylinder(X1, Y1, 9, 0, 6, P, 24), { tone: "mid" }) + S(k.cylinder(X1, Y1, 4, 6, UP - 6, P, 18), { tone: "mid" }) + f + cap(X0, Y0) + cap(X1, Y0) + cap(X0, Y1) + cap(X1, Y1);
+  }
+  function tick(dt, calm) { if (!state) return false; drop = calm ? 1 : drop + (1 - drop) * (1 - Math.exp(-dt * 9)); if (1 - drop < 0.01) drop = 1; draw(); return drop !== 1; }
+  svg.addEventListener("click", (e) => { const g = e.target.closest("[data-s]"); if (g) onPick(+g.dataset.s); });
+  drawBack();
+  return { set(next) { if (!state || next.step !== state.step) drop = 0; state = next; run(); draw(); } };
 }
