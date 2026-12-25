@@ -28,4 +28,13 @@ python3 -m http.server 8000
 
 Then open <http://localhost:8000>. Pick a language from the menu at the top right.
 
-The lessons draw on three textbooks: *Bioinformatics Algorithms: Techniques and Applications* (Măndoiu and Zelikovsky, editors), *Python for Bioinformatics* (Bassi) and *Plant Bioinformatics: Methods and Protocols* (Edwards, editor). The text, questions and figures were made for this course, and the book pages behind each lesson are named in it. The 3D-style machines are drawn with a kit under the MIT licence ([licence text](docs/iso-kit-license.txt)).
+## Sources and notices
+
+The lessons draw on three textbooks: *Bioinformatics Algorithms: Techniques and Applications* (Măndoiu and Zelikovsky, editors), *Python for Bioinformatics* (Bassi) and *Plant Bioinformatics: Methods and Protocols* (Edwards, editor). The text, questions and figures were made for this course. A few short example inputs come from the books, and each lesson names the pages behind it. The books themselves are not in this repository.
+
+- **Independent.** This project is not affiliated with or endorsed by the authors, editors or publishers of these books, and it doesn't replace them.
+- **For learning only.** Don't use it for medical or laboratory decisions. It comes as is, with no promise that it is free of mistakes.
+- **Privacy.** The lesson has no cookies, trackers or accounts, and loads nothing from other companies. Quiz answers and the chosen language stay in the visitor's browser. The site is hosted by GitHub, which logs visitors' IP addresses ([GitHub's privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement)).
+- **Rights concerns.** If you hold rights in something here, please [open an issue](https://github.com/DavidWisniewski001/Bioinformatics-/issues).
+
+The 3D-style machines are drawn with a kit under the MIT licence ([licence text](docs/iso-kit-license.txt)). The fonts, Familjen Grotesk, JetBrains Mono and Source Sans 3, are under the SIL Open Font License ([licence texts](docs/fonts)).
