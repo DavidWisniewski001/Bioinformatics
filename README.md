@@ -6,7 +6,7 @@ An interactive course on how bioinformatics methods work. Change a sequence, a s
 
 It has 37 lessons and 74 check questions, in English, Spanish, Portuguese and Tagalog. The lessons run from sequence alignment, RNA folding, gene trees and DNA chips through Python for biology to read mapping, SNP calling, repeats and RNA-Seq.
 
-**Find it at [github.com/DavidWisniewski001/Bioinformatics-](https://github.com/DavidWisniewski001/Bioinformatics-)**
+**[Open the lesson](https://davidwisniewski001.github.io/Bioinformatics/)** in your browser. The files are at [github.com/DavidWisniewski001/Bioinformatics](https://github.com/DavidWisniewski001/Bioinformatics).
 
 **[Watch the promo video](promo/bioinformatics-promo.mp4)** (52 seconds, with music)
 
@@ -16,13 +16,13 @@ It has 37 lessons and 74 check questions, in English, Spanish, Portuguese and Ta
 | ![Rack of sequencing reads](promo/pictures/read-rack.png) | ![Genotypes from low-depth sequencing](promo/pictures/skim-genotypes.png) |
 | ![A lesson in Spanish](promo/pictures/languages.png) | ![Lessons on a phone](promo/pictures/phones.png) |
 
-## Open the lesson
+## Run it on your own computer
 
 The lesson is a plain web page in the [`docs`](docs) folder, with nothing to install or build. Browsers won't run it by double-clicking the file, so start a small web server:
 
 ```
-git clone https://github.com/DavidWisniewski001/Bioinformatics-.git
-cd Bioinformatics-/docs
+git clone https://github.com/DavidWisniewski001/Bioinformatics.git
+cd Bioinformatics/docs
 python3 -m http.server 8000
 ```
 
@@ -35,6 +35,6 @@ The lessons draw on three textbooks: *Bioinformatics Algorithms: Techniques and 
 - **Independent.** This project is not affiliated with or endorsed by the authors, editors or publishers of these books, and it doesn't replace them.
 - **For learning only.** Don't use it for medical or laboratory decisions. It comes as is, with no promise that it is free of mistakes.
 - **Privacy.** The lesson has no cookies, trackers or accounts, and loads nothing from other companies. Quiz answers and the chosen language stay in the visitor's browser. The site is hosted by GitHub, which logs visitors' IP addresses ([GitHub's privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement)).
-- **Rights concerns.** If you hold rights in something here, please [open an issue](https://github.com/DavidWisniewski001/Bioinformatics-/issues).
+- **Rights concerns.** If you hold rights in something here, please [open an issue](https://github.com/DavidWisniewski001/Bioinformatics/issues).
 
 The 3D-style machines are drawn with a kit under the MIT licence ([licence text](docs/iso-kit-license.txt)). The fonts, Familjen Grotesk, JetBrains Mono and Source Sans 3, are under the SIL Open Font License ([licence texts](docs/fonts)).
