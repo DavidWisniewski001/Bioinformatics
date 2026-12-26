@@ -38,3 +38,11 @@ The lessons draw on three textbooks: *Bioinformatics Algorithms: Techniques and 
 - **Rights concerns.** If you hold rights in something here, please [open an issue](https://github.com/DavidWisniewski001/Bioinformatics/issues).
 
 The 3D-style machines are drawn with a kit under the MIT licence ([licence text](docs/iso-kit-license.txt)). The fonts, Familjen Grotesk, JetBrains Mono and Source Sans 3, are under the SIL Open Font License ([licence texts](docs/fonts)).
+
+## Get the books
+
+These lessons are unofficial study aids. They aren't affiliated with or endorsed by the authors or publishers, and they don't replace the books. Please buy from the original publisher:
+
+- I. Măndoiu and A. Zelikovsky (eds.), *Bioinformatics Algorithms: Techniques and Applications* (Wiley, 2008): [Wiley](https://www.wiley.com/en-us/Bioinformatics+Algorithms:+Techniques+and+Applications-p-9780470097731)
+- S. Bassi, *Python for Bioinformatics* (2nd edition, CRC Press, 2017): [Routledge / CRC Press](https://www.routledge.com/Python-for-Bioinformatics/Bassi/p/book/9781138035263)
+- D. Edwards (ed.), *Plant Bioinformatics: Methods and Protocols* (2nd edition, Humana Press, 2016): [Springer](https://link.springer.com/book/10.1007/978-1-4939-3167-5)
